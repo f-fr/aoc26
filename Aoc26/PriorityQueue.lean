@@ -37,7 +37,7 @@ def popMin? [Ord α] : PriorityQueue α → Option (α × PriorityQueue α)
   | node _ x a b => some (x, merge a b)
 
 def size : PriorityQueue α → Nat
-  | empty => 1
+  | empty => 0
   | node _ _ l r => 1 + l.size + r.size
 
 -- theorems
@@ -72,7 +72,7 @@ by
   exact merge_isLeftist hl hr
 
 theorem isLeftist_size (a : PriorityQueue α) :
-    a.isLeftist → a.size ≥ 2 ^ a.rank :=
+    a.isLeftist → a.size + 1 ≥ 2 ^ a.rank :=
 by
   induction a with
   | empty => simp[rank, size]
