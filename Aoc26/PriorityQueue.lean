@@ -28,6 +28,11 @@ termination_by h1 h2 => sizeOf h1 + sizeOf h2
 def insert [Ord α] (x : α) (q : PriorityQueue α) : PriorityQueue α :=
   merge (node 1 x empty empty) q
 
+def insertMany [Ord α] (xs : List α) (q : PriorityQueue α) : PriorityQueue α :=
+  match xs with
+  | [] => q
+  | x::xs => (q.insert x).insertMany xs
+
 def peek? : PriorityQueue α → Option α
   | empty => none
   | node _ x _ _ => some x
@@ -39,6 +44,19 @@ def popMin? [Ord α] : PriorityQueue α → Option (α × PriorityQueue α)
 def size : PriorityQueue α → Nat
   | empty => 0
   | node _ _ l r => 1 + l.size + r.size
+
+def isEmpty : PriorityQueue α → Bool
+  | empty => true
+  | _ => false
+
+def ofList [Ord α] (xs : List α) : PriorityQueue α :=
+  PriorityQueue.empty.insertMany xs
+
+def toList [Ord α] (q : PriorityQueue α) : List α :=
+  let rec collect acc : PriorityQueue α → List α
+    | empty => acc
+    | node _ x l r => collect (collect (x :: acc) r) l
+  collect [] q
 
 -- theorems
 
