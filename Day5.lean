@@ -75,5 +75,5 @@ def main (args : List String) : IO UInt32 := do
   | .ok _ => return 0
   | .error msg =>
      IO.eprintln msg
-     IO.eprintln usage
+     IO.eprintln (←usage)
      return 1

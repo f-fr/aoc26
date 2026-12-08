@@ -7,8 +7,9 @@ abbrev ConfigIO (α : Type) := ReaderT Config IO α
 
 abbrev ErrIO (α :Type) := ExceptT String IO α
 
-def usage: String :=
-  "Usage: day3 <inputfile>"
+def usage: IO String := do
+  let exe := (← IO.appPath).fileName.getD "dayX"
+  return s!"Usage: {exe} <inputfile>"
 
 def Config.fromArgs : List String -> Except String Config
   | [] => pure {}
