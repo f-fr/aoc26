@@ -1,6 +1,9 @@
 name = "aoc26"
 version = "0.1.0"
-defaultTargets = ["aoc26"]
+defaultTargets = ["Aoc26"]
+# buildType = "debug"
+# moreLeancArgs = ["-g", "-O0"]
+# moreLinkArgs = ["-rdynamic"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -47,3 +50,7 @@ root = "Day7"
 [[lean_exe]]
 name = "day8"
 root = "Day8"
+
+[[lean_exe]]
+name = "day9"
+root = "Day9"

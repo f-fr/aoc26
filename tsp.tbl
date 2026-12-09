@@ -1,0 +1,96 @@
+zimpl	v       0	X#34#35 	"X#34#35"
+zimpl	v       1	X#33#34 	"X#33#34"
+zimpl	v       2	X#32#33 	"X#32#33"
+zimpl	v       3	X#31#32 	"X#31#32"
+zimpl	v       4	X#30#31 	"X#30#31"
+zimpl	v       5	X#29#35 	"X#29#35"
+zimpl	v       6	X#28#34 	"X#28#34"
+zimpl	v       7	X#28#29 	"X#28#29"
+zimpl	v       8	X#27#33 	"X#27#33"
+zimpl	v       9	X#27#28 	"X#27#28"
+zimpl	v      10	X#26#32 	"X#26#32"
+zimpl	v      11	X#26#27 	"X#26#27"
+zimpl	v      12	X#25#31 	"X#25#31"
+zimpl	v      13	X#25#26 	"X#25#26"
+zimpl	v      14	X#24#30 	"X#24#30"
+zimpl	v      15	X#24#25 	"X#24#25"
+zimpl	v      16	X#23#29 	"X#23#29"
+zimpl	v      17	X#22#28 	"X#22#28"
+zimpl	v      18	X#22#23 	"X#22#23"
+zimpl	v      19	X#21#27 	"X#21#27"
+zimpl	v      20	X#21#22 	"X#21#22"
+zimpl	v      21	X#20#26 	"X#20#26"
+zimpl	v      22	X#20#21 	"X#20#21"
+zimpl	v      23	X#19#25 	"X#19#25"
+zimpl	v      24	X#19#20 	"X#19#20"
+zimpl	v      25	X#18#24 	"X#18#24"
+zimpl	v      26	X#18#19 	"X#18#19"
+zimpl	v      27	X#17#23 	"X#17#23"
+zimpl	v      28	X#16#22 	"X#16#22"
+zimpl	v      29	X#16#17 	"X#16#17"
+zimpl	v      30	X#15#21 	"X#15#21"
+zimpl	v      31	X#15#16 	"X#15#16"
+zimpl	v      32	X#14#20 	"X#14#20"
+zimpl	v      33	X#14#15 	"X#14#15"
+zimpl	v      34	X#13#19 	"X#13#19"
+zimpl	v      35	X#13#14 	"X#13#14"
+zimpl	v      36	X#12#18 	"X#12#18"
+zimpl	v      37	X#12#13 	"X#12#13"
+zimpl	v      38	X#11#17 	"X#11#17"
+zimpl	v      39	X#10#16 	"X#10#16"
+zimpl	v      40	X#10#11 	"X#10#11"
+zimpl	v      41	X#9#15  	"X#9#15"
+zimpl	v      42	X#9#10  	"X#9#10"
+zimpl	v      43	X#8#14  	"X#8#14"
+zimpl	v      44	X#8#9   	"X#8#9"
+zimpl	v      45	X#7#13  	"X#7#13"
+zimpl	v      46	X#7#8   	"X#7#8"
+zimpl	v      47	X#6#12  	"X#6#12"
+zimpl	v      48	X#6#7   	"X#6#7"
+zimpl	v      49	X#5#11  	"X#5#11"
+zimpl	v      50	X#4#10  	"X#4#10"
+zimpl	v      51	X#4#5   	"X#4#5"
+zimpl	v      52	X#3#9   	"X#3#9"
+zimpl	v      53	X#3#4   	"X#3#4"
+zimpl	v      54	X#2#8   	"X#2#8"
+zimpl	v      55	X#2#3   	"X#2#3"
+zimpl	v      56	X#1#7   	"X#1#7"
+zimpl	v      57	X#1#2   	"X#1#2"
+zimpl	v      58	X#0#1   	"X#0#1"
+zimpl	v      59	X#0#6   	"X#0#6"
+zimpl	c       0	degree_1	"degree_1"	0.0000000000000000e+00
+zimpl	c       1	degree_2	"degree_2"	0.0000000000000000e+00
+zimpl	c       2	degree_3	"degree_3"	0.0000000000000000e+00
+zimpl	c       3	degree_4	"degree_4"	0.0000000000000000e+00
+zimpl	c       4	degree_5	"degree_5"	0.0000000000000000e+00
+zimpl	c       5	degree_6	"degree_6"	0.0000000000000000e+00
+zimpl	c       6	degree_7	"degree_7"	0.0000000000000000e+00
+zimpl	c       7	degree_8	"degree_8"	0.0000000000000000e+00
+zimpl	c       8	degree_9	"degree_9"	0.0000000000000000e+00
+zimpl	c       9	degree@9	"degree_10"	0.0000000000000000e+00
+zimpl	c      10	degree@a	"degree_11"	0.0000000000000000e+00
+zimpl	c      11	degree@b	"degree_12"	0.0000000000000000e+00
+zimpl	c      12	degree@c	"degree_13"	0.0000000000000000e+00
+zimpl	c      13	degree@d	"degree_14"	0.0000000000000000e+00
+zimpl	c      14	degree@e	"degree_15"	0.0000000000000000e+00
+zimpl	c      15	degree@f	"degree_16"	0.0000000000000000e+00
+zimpl	c      16	degre@10	"degree_17"	0.0000000000000000e+00
+zimpl	c      17	degre@11	"degree_18"	0.0000000000000000e+00
+zimpl	c      18	degre@12	"degree_19"	0.0000000000000000e+00
+zimpl	c      19	degre@13	"degree_20"	0.0000000000000000e+00
+zimpl	c      20	degre@14	"degree_21"	0.0000000000000000e+00
+zimpl	c      21	degre@15	"degree_22"	0.0000000000000000e+00
+zimpl	c      22	degre@16	"degree_23"	0.0000000000000000e+00
+zimpl	c      23	degre@17	"degree_24"	0.0000000000000000e+00
+zimpl	c      24	degre@18	"degree_25"	0.0000000000000000e+00
+zimpl	c      25	degre@19	"degree_26"	0.0000000000000000e+00
+zimpl	c      26	degre@1a	"degree_27"	0.0000000000000000e+00
+zimpl	c      27	degre@1b	"degree_28"	0.0000000000000000e+00
+zimpl	c      28	degre@1c	"degree_29"	0.0000000000000000e+00
+zimpl	c      29	degre@1d	"degree_30"	0.0000000000000000e+00
+zimpl	c      30	degre@1e	"degree_31"	0.0000000000000000e+00
+zimpl	c      31	degre@1f	"degree_32"	0.0000000000000000e+00
+zimpl	c      32	degre@20	"degree_33"	0.0000000000000000e+00
+zimpl	c      33	degre@21	"degree_34"	0.0000000000000000e+00
+zimpl	c      34	degre@22	"degree_35"	0.0000000000000000e+00
+zimpl	c      35	degre@23	"degree_36"	0.0000000000000000e+00
