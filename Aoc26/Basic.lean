@@ -75,3 +75,45 @@ def runWithStdin (cmd : String) (args : Array String) (input : String) : IO IO.P
   let stderr ← child.stderr.readToEnd
   let exitCode ← child.wait
   return { exitCode, stdout, stderr }
+
+
+
+
+inductive PriorityQueue (α : Type) where
+  | empty : PriorityQueue α
+  | node (rank : Nat) (val : α) (left right : PriorityQueue α) : PriorityQueue α
+  deriving Repr
+
+namespace PriorityQueue
+
+def rank : PriorityQueue α → Nat
+  | empty => 0
+  | node r _ _ _ => r
+
+private def makeNode (x : α) (a b : PriorityQueue α) : PriorityQueue α :=
+  if a.rank ≥ b.rank then
+    node (b.rank + 1) x a b
+  else
+    node (a.rank + 1) x b a
+
+partial def merge [Ord α] : PriorityQueue α → PriorityQueue α → PriorityQueue α
+  | h, empty => h
+  | empty, h => h
+  | h1@(node _ x a1 b1), h2@(node _ y a2 b2) =>
+    if compare x y != .gt then
+      makeNode x a1 (merge b1 h2)
+    else
+      makeNode y a2 (merge h1 b2)
+
+def insert [Ord α] (x : α) (q : PriorityQueue α) : PriorityQueue α :=
+  merge (node 1 x empty empty) q
+
+def peek? : PriorityQueue α → Option α
+  | empty => none
+  | node _ x _ _ => some x
+
+def popMin? [Ord α] : PriorityQueue α → Option (α × PriorityQueue α)
+  | empty => none
+  | node _ x a b => some (x, merge a b)
+
+end PriorityQueue
