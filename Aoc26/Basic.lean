@@ -22,11 +22,11 @@ def Config.fromArgs : List String -> Except String Config
         else
           throw "At most a single file name may be specified"
 
-def readAllLines(stream : IO.FS.Stream): IO (Array String) := do
+def readAllLines (stream : IO.FS.Stream) (skipEmpty := true) : IO (Array String) := do
   let lines <- stream.lines
   return lines.filterMap fun line =>
     let line := line.trimAscii
-    if !line.isEmpty then
+    if !skipEmpty ∨ !line.isEmpty then
       some line.toString
     else
       none
@@ -38,9 +38,9 @@ def fileStream (filename : System.FilePath) : ErrIO IO.FS.Stream := do
      let handle <- IO.FS.Handle.mk filename IO.FS.Mode.read
      pure (IO.FS.Stream.ofHandle handle)
 
-def readAllLinesFromFile (fileName : Option String): ErrIO (Array String) :=
+def readAllLinesFromFile (fileName : Option String) (skipEmpty := true): ErrIO (Array String) :=
   match fileName with
-  | some fileName => do readAllLines (<-fileStream fileName)
+  | some fileName => do readAllLines (<-fileStream fileName) skipEmpty
   | none => throw "Missing file name"
 
 def parseNat (s : String) : Except String Nat :=
