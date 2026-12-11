@@ -96,7 +96,7 @@ private def makeNode (x : α) (a b : PriorityQueue α) : PriorityQueue α :=
   else
     node (a.rank + 1) x b a
 
-partial def merge [Ord α] : PriorityQueue α → PriorityQueue α → PriorityQueue α
+def merge [Ord α] : PriorityQueue α → PriorityQueue α → PriorityQueue α
   | h, empty => h
   | empty, h => h
   | h1@(node _ x a1 b1), h2@(node _ y a2 b2) =>
@@ -104,6 +104,7 @@ partial def merge [Ord α] : PriorityQueue α → PriorityQueue α → PriorityQ
       makeNode x a1 (merge b1 h2)
     else
       makeNode y a2 (merge h1 b2)
+termination_by h1 h2 => sizeOf h1 + sizeOf h2
 
 def insert [Ord α] (x : α) (q : PriorityQueue α) : PriorityQueue α :=
   merge (node 1 x empty empty) q
@@ -115,5 +116,39 @@ def peek? : PriorityQueue α → Option α
 def popMin? [Ord α] : PriorityQueue α → Option (α × PriorityQueue α)
   | empty => none
   | node _ x a b => some (x, merge a b)
+
+theorem makeNode_rank_right :
+  ∀ rnk val l r, makeNode x a b = node rnk val l r → rnk = 1 + r.rank := by
+  intro _ _ l r h
+  rw[makeNode] at h
+  split at h <;> cases h <;> omega
+
+theorem makeNode_rank_ge :
+  ∀ rnk val l r, makeNode x a b = node rnk val l r → l.rank ≥ r.rank := by
+  intro _ _ l r h
+  rw[makeNode] at h
+  split at h <;> cases h <;> omega
+
+theorem merge_rank_right [Ord α] {rnk val}
+  (ha : ∀ rnk v l r, a = node rnk v l r → rnk = 1 + r.rank)
+  (hb : ∀ rnk v l r, b = node rnk v l r → rnk = 1 + r.rank) :
+  merge (α := α) a b = node rnk val l r → rnk = 1 + r.rank := by
+  intro h
+  unfold merge at h
+  split at h
+  · exact ha _ _ _ _ h
+  · exact hb _ _ _ _ h
+  · split at h <;> exact makeNode_rank_right _ _ _ _ h
+
+theorem merge_rank_ge [Ord α] {rnk val}
+  (ha : ∀ rnk v l r, a = node rnk v l r → l.rank ≥ r.rank)
+  (hb : ∀ rnk v l r, b = node rnk v l r → l.rank ≥ r.rank) :
+  merge (α := α) a b = node rnk val l r → l.rank ≥ r.rank := by
+  intro h
+  unfold merge at h
+  split at h
+  · exact ha _ _ _ _ h
+  · exact hb _ _ _ _ h
+  · split at h <;> exact makeNode_rank_ge _ _ _ _ h 
 
 end PriorityQueue
