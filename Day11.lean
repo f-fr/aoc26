@@ -45,7 +45,7 @@ def Prog.run (prog : Prog) (input : Int) : Int :=
 
 -- possibly merge consecutive intervals
 -- (must be ordered by interval start)
-partial def compress : List (Int × Int) → List (Int × Int)
+def compress : List (Int × Int) → List (Int × Int)
 | [] => []
 | [x] => [x]
 | (a,b)::(c,d)::invs =>
@@ -53,8 +53,9 @@ partial def compress : List (Int × Int) → List (Int × Int)
     compress ((a, max b d) :: invs)
   else
     (a,b) :: compress ((c,d) :: invs)
+termination_by xs => xs.length
 
-partial def Prog.backtrack (prog : Prog) (output : Int) : List (Int × Int) :=
+def Prog.backtrack (prog : Prog) (output : Int) : List (Int × Int) :=
   match prog with
   | [] => [(output, output)]
   | inst :: instrs =>
