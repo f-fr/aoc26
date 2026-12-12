@@ -1,5 +1,3 @@
-import Lean
-
 structure Config where
   fileName : Option String := none
 
@@ -54,9 +52,28 @@ def parseInt (s : String) : Except String Int :=
   | none   => .error s!"invalid integer: '{s}'"
 
 def String.toFloat? (s : String) : Option Float :=
-  match Lean.Json.parse s.trimAscii.toString with
-  | .ok (.num n) => some n.toFloat
-  | _            => none
+  let neg := s.startsWith "-"
+  let s := if neg then s.drop 1 else s
+  let sign (x : Float) := if neg then -x else x
+  match s.toString.splitOn "." with
+  | [i] => i.toNat?.map (fun n => sign n.toFloat)
+  | [i, f] => do
+      let ip ← if i.isEmpty then some 0 else i.toNat?
+      let fp ← f.toNat?
+      -- Mantisse * 10^(-Nachkommastellen)
+      pure (sign (Float.ofScientific (ip * 10 ^ f.length + fp) true f.length))
+  | _ => none
+
+def List.toChunks (n : Nat) (xs : List α) : List (List α) :=
+  if n = 0 then [xs] else go xs
+where
+  go : List α → List (List α)
+    | [] => []
+    | x::xs => (x :: xs.take (n-1)) :: go (xs.drop (n - 1))
+  termination_by xs => xs.length
+  decreasing_by
+    simp_wf
+    omega
 
 def runWithStdin (cmd : String) (args : Array String) (input : String) : IO IO.Process.Output := do
   let child ← IO.Process.spawn {

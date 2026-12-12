@@ -1,5 +1,5 @@
 import Aoc26.Basic
-import Batteries.Data.List
+import Std.Data.HashMap
 
 inductive Rule where
   | at (a : String) (x y : Int)

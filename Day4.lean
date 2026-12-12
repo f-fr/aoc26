@@ -1,5 +1,4 @@
 import Aoc26.Basic
-import Batteries.Data.List
 
 def unifyChar : Char → Char → Option Char
   | '?', c | c, '?' => some c
@@ -25,8 +24,8 @@ def mainWithError (args : List String) : ErrIO Unit := do
   let cfg <- Config.fromArgs args
   let lines <- readAllLinesFromFile cfg.fileName
   let part1 := (lines.map scoreLine).sum
-  let part2 := scoreLine (String.join lines.toList)
   IO.println s!"part 1: {part1}"
+  let part2 := scoreLine (String.join lines.toList)
   IO.println s!"part 2: {part2}"
 
 def main (args : List String) : IO UInt32 := do

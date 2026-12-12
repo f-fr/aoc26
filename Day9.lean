@@ -1,5 +1,5 @@
 import Aoc26.Basic
-import Batteries.Data.List
+import Std.Data.HashSet
 
 inductive Tile where
 | h | v | tl | tr | bl | br | empty | blocked

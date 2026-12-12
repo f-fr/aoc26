@@ -1,9 +1,12 @@
 name = "aoc26"
 version = "0.1.0"
-defaultTargets = ["Aoc26"]
+defaultTargets = ["day1", "day2", "day3", "day4", "day5", "day6",
+                  "day7", "day8", "day9", "day10", "day11", "day12"]
 # buildType = "debug"
 # moreLeancArgs = ["-g", "-O0"]
 # moreLinkArgs = ["-rdynamic"]
+buildType = "release"
+moreLinkArgs = ["-s"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -11,10 +14,10 @@ relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
-[[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.36.0"
+# [[require]]
+# name = "mathlib"
+# scope = "leanprover-community"
+# rev = "v4.36.0"
 
 [[lean_lib]]
 name = "Aoc26"

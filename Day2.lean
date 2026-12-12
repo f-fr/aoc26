@@ -1,44 +1,5 @@
+import Aoc26.Basic
 import Std.Data.HashMap
-
-structure Config where
-  fileName : Option String := none
-
-abbrev ConfigIO (α : Type) := ReaderT Config IO α
-
-def usage: String :=
-  "Usage: day1 <inputfile>"
-
-def Config.fromArgs : List String -> Except String Config
-  | [] => pure {}
-  | a :: args => do
-    let cfg <- fromArgs args
-    match a with
-    | file =>
-        if cfg.fileName.isNone then
-          pure { cfg with fileName := file}
-        else
-          throw "At most a single file name may be specified"
-
-def readAllLines(stream : IO.FS.Stream): IO (Array String) := do
-  let lines <- stream.lines
-  return lines.filterMap fun line =>
-    let line := line.trimAscii
-    if !line.isEmpty then
-      some line.toString
-    else
-      none
-
-def fileStream (filename : System.FilePath) : ExceptT String IO IO.FS.Stream := do
-  if not (<- filename.pathExists) then
-     throw s!"File not found: {filename}"
-  else
-     let handle <- IO.FS.Handle.mk filename IO.FS.Mode.read
-     pure (IO.FS.Stream.ofHandle handle)
-
-def readAllLinesFromFile (fileName : Option String): ExceptT String IO (Array String) :=
-  match fileName with
-  | some fileName => do readAllLines (<-fileStream fileName)
-  | none => throw "Missing file name"
 
 def readProgram (cfg : Config) : ExceptT String IO (List Nat) := do
   let lines <- readAllLinesFromFile cfg.fileName

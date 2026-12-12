@@ -1,5 +1,5 @@
 import Aoc26.Basic
-import Batteries.Data.List
+import Std.Data.HashSet
 
 inductive Button where
   | Digit (n : Nat)
@@ -39,8 +39,6 @@ def buttonsFromString (input : String) : Except String (List Button) :=
   |>.filter (!·.isEmpty)
   |>.mapM Button.parse
   |>.toList
-
-#eval buttonsFromString "[9] [bksp]"
 
 def readButtonsFromFile (fileName: Option String) : ErrIO (List Button) := do
   let input := String.join (<-readAllLinesFromFile fileName).toList

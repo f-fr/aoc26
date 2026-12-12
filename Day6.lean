@@ -1,5 +1,5 @@
 import Aoc26.Basic
-import Batteries.Data.List
+import Std.Data.HashMap
 
 def parseEdges (line : String) : Except String (Nat × (List Nat)) := do
   match line.splitOn "-" with
@@ -61,10 +61,10 @@ abbrev Point := Int × Int
 def dist (p q : Point) : Nat :=  (p.1 - q.1).natAbs + (p.2 - q.2).natAbs
 
 def findCandidates (pnts : List (Point × Nat)): List Point := Id.run do
-  let minx := (pnts.map fun ((x, _), d) => x - d).max!
-  let maxx := (pnts.map fun ((x, _), d) => x + d).min!
-  let miny := (pnts.map fun ((_, y), d) => y - d).max!
-  let maxy := (pnts.map fun ((_, y), d) => y + d).min!
+  let minx := (pnts.map fun ((x, _), d) => x - d).max?.get!
+  let maxx := (pnts.map fun ((x, _), d) => x + d).min?.get!
+  let miny := (pnts.map fun ((_, y), d) => y - d).max?.get!
+  let maxy := (pnts.map fun ((_, y), d) => y + d).min?.get!
   let mut result := []
   for x in minx...=maxx do
     for y in miny...=maxy do
