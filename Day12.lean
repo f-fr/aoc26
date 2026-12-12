@@ -59,82 +59,11 @@ structure Dists where
   left_right : Option Nat
   left_bottom : Option Nat
   bottom_right : Option Nat
-deriving Repr, Inhabited
-
-instance : ToString Dists where
-  toString d :=
-    "\n".intercalate
-      ([d.top_right.map fun x => s!"top_right: {x}",
-       d.top_bottom.map fun x => s!"top_bottom: {x}",
-       d.left_top.map fun x => s!"left_top: {x}",
-       d.left_right.map fun x => s!"left_right: {x}",
-       d.left_bottom.map fun x => s!"left_bottom: {x}",
-       d.bottom_right.map fun x => s!"bottom_right: {x}"].filterMap id)
-
-def Dists.numConnections (d : Dists) : Nat :=
-  (if d.top_right.isSome then 1 else 0) +
-  (if d.top_bottom.isSome then 1 else 0) +
-  (if d.left_top.isSome then 1 else 0) +
-  (if d.left_right.isSome then 1 else 0) +
-  (if d.left_bottom.isSome then 1 else 0) +
-  (if d.bottom_right.isSome then 1 else 0)
-
-def Dists.hasLeft (d : Dists) : Bool :=  d.left_top.isSome ∨ d.left_right.isSome ∨ d.left_bottom.isSome
-def Dists.hasTop (d : Dists) : Bool :=  d.left_top.isSome ∨ d.top_right.isSome ∨ d.top_bottom.isSome
-def Dists.hasRight (d : Dists) : Bool :=  d.left_right.isSome ∨ d.top_right.isSome ∨ d.bottom_right.isSome
-def Dists.hasBottom (d : Dists) : Bool :=  d.left_bottom.isSome ∨ d.top_bottom.isSome ∨ d.bottom_right.isSome
-
--- computation of distances for a room starting at s
-def computeDistsFrom (room : Room) (s : Pnt) : (Option Nat × Option Nat × Option Nat) := Id.run do
-  let n := room.dim
-  let mut seen := ({} : Std.HashSet Pnt).insert s
-  let mut q := [s]
-  let mut top := none
-  let mut right := none
-  let mut bottom := none
-  let mut d := 1
-  while !q.isEmpty do
-    let mut next := []
-    for u in q do
-      if u.1 == 0 ∧ u != s then
-        top := some d
-      else if u.2 == n - 1 ∧ u != s then
-        right := some d
-      else if u.1 == n - 1 ∧ u != s then
-        bottom := some d
-      else
-        for v in [(u.1 - 1, u.2), (u.1, u.2 + 1), (u.1 + 1, u.2), (u.1, u.2 - 1)] do
-          if seen.contains v then continue
-          if v.1 >= n ∨ v.2 ≥ n then continue
-          if !room.mundane[v.1]![v.2]! then continue
-          seen := seen.insert v
-          next := v :: next
-    d := d + 1
-    q := next
-  return ⟨top, right, bottom⟩
-
--- compute distances of a room for all pairs of entrances
-def computeDists (room : Room) : Dists := 
-  let n := room.dim
-  let top := (0, n / 2)
-  let left := (n / 2, 0)
-  let bottom := (n - 1, n / 2)
-  let ⟨_, top_right, top_bottom⟩ := computeDistsFrom room top
-  let ⟨left_top, left_right, left_bottom⟩ := computeDistsFrom room left
-  let ⟨_, bottom_right, _⟩ := computeDistsFrom room bottom
-  {
-    top_right := top_right,
-    top_bottom := top_bottom,
-    left_top := left_top,
-    left_right := left_right,
-    left_bottom := left_bottom,
-    bottom_right := bottom_right,
-  }
-
+deriving Inhabited
 
 inductive Dir where
   | left | up | right | down
-deriving BEq, Hashable, Repr
+deriving BEq, Hashable
 
 structure Item where
   pnt : IntPnt  -- the field
@@ -144,8 +73,7 @@ structure Item where
 instance : Ord Item where
   compare it1 it2 := compare it1.dist it2.dist
 
-def distsOf (dists : Array Dists) (room : Room) (pos : Pnt) (enteringDir leavingDir : Dir) :=
-  let d := dists[room.recursive[pos.1]![pos.2]!]!
+def distsOf (d : Dists) (enteringDir leavingDir : Dir) :=
   match enteringDir, leavingDir with
   | .right, .up    | .down,  .left => d.left_top
   | .right, .right | .left,  .left => d.left_right
@@ -155,7 +83,7 @@ def distsOf (dists : Array Dists) (room : Room) (pos : Pnt) (enteringDir leaving
   | .up   , .right | .left,  .down => d.bottom_right
   | .left,  .right | .right, .left | .up, .down | .down, .up => none
 
-def computeRoomLevelFrom (dists : Array Dists) (room : Room) (sdir : Dir) :
+def computeRoomLevelFrom (dists : Nat → Pnt → Dists) (room : Room) (sdir : Dir):
   (Option Nat × Option Nat × Option Nat) := Id.run do
   let n := room.dim
   -- sdir is the direction of movement, get starting point
@@ -192,14 +120,14 @@ def computeRoomLevelFrom (dists : Array Dists) (room : Room) (sdir : Dir) :
                | .down  => ⟨u.1 + 1, u.2⟩
                | .right => ⟨u.1, u.2 + 1⟩
       if seen.contains ⟨v, leavingDir⟩ then continue
-      if let some c := distsOf dists room ⟨u.1.toNat, u.2.toNat⟩ enteringDir leavingDir then
+      if let some c := distsOf (dists room.id ⟨u.1.toNat, u.2.toNat⟩) enteringDir leavingDir then
         q := q.insert ⟨v, leavingDir, d + c⟩
   return ⟨top, right, bottom⟩
 
 -- compute the distances for a room based on distances of a previous level
 -- `room` is the room itself, `dists` contains the distances for all rooms
 -- on the previous level
-def computeRoomLevel (dists : Array Dists) (room : Room) : Dists :=
+def computeRoomLevel (dists : Nat → Pnt → Dists) (room : Room) : Dists :=
   let ⟨_, top_right, top_bottom⟩ := computeRoomLevelFrom dists room .down
   let ⟨left_top, left_right, left_bottom⟩ := computeRoomLevelFrom dists room .right
   let ⟨_, bottom_right, _⟩ := computeRoomLevelFrom dists room .up
@@ -212,15 +140,24 @@ def computeRoomLevel (dists : Array Dists) (room : Room) : Dists :=
     bottom_right := bottom_right,
   }
 
-def computeAllRoomsLevel (dists : Array Dists) (rooms : Array Room) : Array Dists :=
+def computeAllRoomsLevel (dists : Nat → Pnt → Dists) (rooms : Array Room) : Array Dists :=
   rooms.map (computeRoomLevel dists)
 
+def computeAllMundaneLevel (rooms : Array Room) : Array Dists :=
+  computeAllRoomsLevel (fun rid (i,j) =>
+    if rooms[rid]!.mundane[i]![j]! then
+      ⟨some 1, some 1, some 1, some 1, some 1, some 1⟩
+    else
+      ⟨none, none, none, none, none, none⟩) rooms
+
+def computeAllRecursiveLevel (dists : Array Dists) (rooms : Array Room) : Array Dists :=
+  computeAllRoomsLevel (fun rid (i,j) => dists[rooms[rid]!.recursive[i]![j]!]!) rooms
 
 def mainWithError (args : List String) : ErrIO Unit := do
   let cfg ← Config.fromArgs args
   let mut rooms ← readRoomsFromFile cfg.fileName
-  let mut dists := rooms.map computeDists
-  for _ in 1...=9 do dists := computeAllRoomsLevel dists rooms
+  let mut dists := computeAllMundaneLevel rooms
+  for _ in 1...=9 do dists := computeAllRecursiveLevel dists rooms
   let rid := rooms.findIdx (·.name == 'T')
   IO.println s!"part1: {dists[rid]!.left_right.getD 0 - 1}"
 
