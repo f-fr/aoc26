@@ -4,21 +4,27 @@ def unifyChar : Char → Char → Option Char
   | '?', c | c, '?' => some c
   | x, y => if x = y then some x else none
 
-def applyPattern (pat1 pat2 : List Char) : Option (List Char) :=
-  if pat1.length < pat2.length then
-    none
-  else
-    (pat1.zipWith unifyChar pat2).mapM id
+def applyPattern (pat : Array Char) (ary : Subarray Char) : Option (Array Char) :=
+  (pat.zipWith unifyChar ary).mapM id
 
-def tryPattern : List (List Char) → Bool
-  | [] => false
-  | x::xs => (xs.foldlM applyPattern x).isSome
+def tryPattern (pattern : Array Char) (ary : Subarray Char) : Bool :=
+  if pattern.size == 0 then
+    false
+  else if ary.size == 0 then
+    true
+  else if let some pat := applyPattern pattern ary[0...pattern.size] then
+    tryPattern pat ary[pattern.size...ary.size]
+  else
+    false
+termination_by ary.size
+decreasing_by simp_all[← Array.size_pos_iff]; omega
 
 def scoreLine (line : String) : Nat := Id.run do
-  for i in 1...line.length do
-    if tryPattern (line.toList.toChunks i) then
+  let line := line.toList.toArray
+  for i in 1...line.size do
+    if tryPattern (Array.replicate i '?') line.toSubarray then
       return i
-  return line.length
+  return line.size
 
 def mainWithError (args : List String) : ErrIO Unit := do
   let lines <- readAllLinesFromFiles args
