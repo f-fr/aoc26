@@ -134,38 +134,114 @@ def popMin? [Ord α] : PriorityQueue α → Option (α × PriorityQueue α)
   | empty => none
   | node _ x a b => some (x, merge a b)
 
-theorem makeNode_rank_right :
-  ∀ rnk val l r, makeNode x a b = node rnk val l r → rnk = 1 + r.rank := by
-  intro _ _ l r h
-  rw[makeNode] at h
-  split at h <;> cases h <;> omega
+def length : PriorityQueue α → Nat
+  | empty => 1
+  | node _ _ l r => 1 + l.length + r.length
 
-theorem makeNode_rank_ge :
-  ∀ rnk val l r, makeNode x a b = node rnk val l r → l.rank ≥ r.rank := by
-  intro _ _ l r h
-  rw[makeNode] at h
-  split at h <;> cases h <;> omega
+-- theorems
 
-theorem merge_rank_right [Ord α] {rnk val}
-  (ha : ∀ rnk v l r, a = node rnk v l r → rnk = 1 + r.rank)
-  (hb : ∀ rnk v l r, b = node rnk v l r → rnk = 1 + r.rank) :
-  merge (α := α) a b = node rnk val l r → rnk = 1 + r.rank := by
-  intro h
-  unfold merge at h
-  split at h
-  · exact ha _ _ _ _ h
-  · exact hb _ _ _ _ h
-  · split at h <;> exact makeNode_rank_right _ _ _ _ h
+-- rank and size
 
-theorem merge_rank_ge [Ord α] {rnk val}
-  (ha : ∀ rnk v l r, a = node rnk v l r → l.rank ≥ r.rank)
-  (hb : ∀ rnk v l r, b = node rnk v l r → l.rank ≥ r.rank) :
-  merge (α := α) a b = node rnk val l r → l.rank ≥ r.rank := by
-  intro h
-  unfold merge at h
-  split at h
-  · exact ha _ _ _ _ h
-  · exact hb _ _ _ _ h
-  · split at h <;> exact makeNode_rank_ge _ _ _ _ h 
+def isLeftist : PriorityQueue α → Prop
+| empty => True
+| node rnk _ l r => rnk = r.rank + 1 ∧ l.rank ≥ r.rank ∧ l.isLeftist ∧ r.isLeftist
+
+theorem makeNode_isLeftist :
+  l.isLeftist → r.isLeftist → (makeNode x l r).isLeftist :=
+by
+  intro hl hr
+  unfold makeNode
+  split <;> simp_all[isLeftist] <;> omega
+
+theorem merge_isLeftist [Ord α] {l r : PriorityQueue α}:
+  l.isLeftist → r.isLeftist → (merge l r).isLeftist :=
+by
+  fun_induction merge l r <;> simp_all[makeNode_isLeftist, isLeftist]
+
+theorem insert_isLeftist [Ord α] {a : PriorityQueue α}:
+  a.isLeftist → (a.insert x).isLeftist :=
+  merge_isLeftist (by simp [isLeftist, rank])
+
+theorem popMin?_isLeftist [Ord α] [Std.OrientedOrd α] (a : PriorityQueue α):
+  a.isLeftist → a.popMin? = some (x, b) → b.isLeftist :=
+by
+  cases a <;> simp[popMin?]
+  rintro ⟨_, _, hl, hr⟩ _ rfl
+  exact merge_isLeftist hl hr
+
+theorem isLeftist_length (a : PriorityQueue α) :
+    a.isLeftist → a.length ≥ 2 ^ a.rank :=
+by
+  induction a with
+  | empty => simp[rank, length]
+  | node =>
+    rintro ⟨_, hlr, _, _⟩
+    have := Nat.pow_le_pow_of_le (by decide : 1 < 2) hlr
+    simp_all only [rank, forall_const, length]
+    omega
+
+-- heap condition
+
+def heapParent [Ord α] (x : α) (a : PriorityQueue α) :=
+  if let some y := a.peek? then
+    compare x y != Ordering.gt
+  else
+    True
+
+def isHeap [Ord α]: PriorityQueue α → Prop
+| empty => True
+| node _ val l r =>
+  heapParent val l ∧ heapParent val r ∧
+  l.isHeap ∧ r.isHeap
+
+theorem makeNode_isHeap [Ord α] (a b : PriorityQueue α):
+  a.isHeap → b.isHeap → heapParent x a → heapParent x b → (makeNode x a b).isHeap :=
+by
+  intros
+  simp[makeNode]
+  split <;> simp_all[isHeap]
+
+theorem makeNode_peek : (makeNode x a b).peek? = some x := by
+  unfold makeNode
+  split <;> rfl
+
+theorem merge_heapParent [Ord α] {a b : PriorityQueue α} :
+  heapParent x a → heapParent x b → heapParent x (merge a b) :=
+by
+  intro ha hb
+  unfold merge
+  split
+  · exact ha
+  · exact hb
+  · split <;>
+    simp_all[heapParent, makeNode_peek] <;> simp_all[peek?]
+
+theorem merge_isHeap [Ord α] [Std.OrientedOrd α] {a b : PriorityQueue α}:
+  a.isHeap → b.isHeap → (merge a b).isHeap :=
+by
+  fun_induction merge a b with
+  | case1 => simp_all
+  | case2 => simp_all
+  | case3 _ x₁ a₁ b₁ _ x₂ a₂ b₂ hcmp ih =>
+    rintro ⟨ha₁, hb₁, hl₁, hr₁⟩ h₂
+    apply makeNode_isHeap _ _ hl₁ (ih hr₁ h₂) ha₁
+    refine merge_heapParent hb₁ ?_
+    simp[heapParent, peek?, hcmp]
+  | case4 _ x₁ a₁ b₁ _ x₂ a₂ b₂ hcmp ih =>
+    rintro h₁ ⟨ha₂, hb₂, hl₂, hr₂⟩
+    apply makeNode_isHeap _ _ hl₂ (ih h₁ hr₂) ha₂
+    refine merge_heapParent ?_ hb₂
+    simp_all[heapParent, peek?, Std.OrientedCmp.eq_swap (a := x₂)]
+
+theorem insert_isHeap [Ord α] [Std.OrientedOrd α] (a : PriorityQueue α):
+  a.isHeap → (a.insert x).isHeap :=
+  merge_isHeap (by simp?[isHeap, heapParent, peek?])
+
+theorem popMin?_isHeap [Ord α] [Std.OrientedOrd α] (a : PriorityQueue α):
+  a.isHeap → a.popMin? = some (x, b) → b.isHeap :=
+by
+  cases a <;> simp[popMin?]
+  rintro ⟨_, _, hl, hr⟩ _ rfl
+  exact merge_isHeap hl hr
 
 end PriorityQueue
