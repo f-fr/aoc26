@@ -40,8 +40,8 @@ def buttonsFromString (input : String) : Except String (List Button) :=
   |>.mapM Button.parse
   |>.toList
 
-def readButtonsFromFile (fileName: Option String) : ErrIO (List Button) := do
-  let input := String.join (<-readAllLinesFromFile fileName).toList
+def readButtonsFromFile (args : List String) : ErrIO (List Button) := do
+  let input := String.join (<-readAllLinesFromFiles args).toList
   return (←buttonsFromString input)
 
 def computeReachableFrom (buttons : List Button) (nums : List Nat) : List Nat := Id.run do
@@ -61,8 +61,7 @@ def computeReachable (bs : List Button) (limit : Nat := 10000) : List Nat := Id.
   return all_nums.toList
 
 def mainWithError (args : List String) : ErrIO Unit := do
-  let cfg <- Config.fromArgs args
-  let buttons <- readButtonsFromFile cfg.fileName
+  let buttons <- readButtonsFromFile args
   let part1 := (computeReachable (limit := 3) buttons).sum
   let part2 := (computeReachable buttons).sum
   IO.println s!"part 1: {part1}"

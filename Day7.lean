@@ -24,8 +24,8 @@ def parseRule (line : String) : Except String Rule := do
   | [m, "is", "between", b, "and", c] => return .btw m b c
   | _ => throw s!"invalid rule: {line}"
 
-def readRulesFromFile (fileName : Option String) : ErrIO (List Rule) := do
-  let lines ← readAllLinesFromFile fileName
+def readRulesFromFile (args : List String) : ErrIO (List Rule) := do
+  let lines ← readAllLinesFromFiles args
   let rules := lines.toList.mapM parseRule
   return ← rules
 
@@ -53,8 +53,7 @@ end
 "
 
 def mainWithError (args : List String) : ErrIO Unit := do
-  let cfg ← Config.fromArgs args
-  let rules ← readRulesFromFile cfg.fileName
+  let rules ← readRulesFromFile args
   let names := (rules.flatMap Rule.vars).eraseDups
   let ids := Std.HashMap.ofList (names.mapIdx fun i n => (n, i))
   let eqs := rules.map fun r => r.toEquation (fun id => ids[id]!)

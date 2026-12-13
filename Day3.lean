@@ -28,8 +28,8 @@ def getPoints (grid : Array (Array Bool)) : List Pnt := Id.run do
         pnts := #v[Int.ofNat i, Int.ofNat j] :: pnts
   return pnts
 
-def readGrid (cfg : Config) : ErrIO Grid := do
-  let lines <- readAllLinesFromFile cfg.fileName
+def readGrid (args : List String) : ErrIO Grid := do
+  let lines <- readAllLinesFromFiles args
   let data := lines.map (fun ln => (ln.toList.map (fun c => if c = '#' then true else false)).toArray)
   let pnts := getPoints data
   return ⟨data, pnts⟩ 
@@ -57,8 +57,7 @@ def Grid.countSquares (grid : Grid) (onlyOrth : Bool): Nat := Id.run do
   return squares.eraseDups.length
 
 def mainWithError (args : List String) : ErrIO Unit := do
-  let cfg <- Config.fromArgs args
-  let grid <- readGrid cfg
+  let grid <- readGrid args
   let part1 := grid.countSquares true
   let part2 := grid.countSquares false
   IO.println s!"part 1: {part1}"

@@ -33,8 +33,8 @@ def Field.fromGrid (grid : Array (Array Char)): Field := Id.run do
     ends := ends.toArray.qsort fun a b => a.2 < b.2,
   }
 
-def readFieldsFromFile (fileName : Option String) : ErrIO (List Field) := do
-  let lines ← readAllLinesFromFile fileName (skipEmpty := false)
+def readFieldsFromFile (args : List String) : ErrIO (List Field) := do
+  let lines ← readAllLinesFromFiles args (skipEmpty := false)
   return lines.toList.splitOn ""
     |>.map fun grid => Field.fromGrid (grid.toArray.map (·.toList.toArray))
 
@@ -88,8 +88,7 @@ def Field.searchWithDists (f : Field) (dists : Array (Array (Option Nat))) : Nat
   return 0
 
 def mainWithError (args : List String) : ErrIO Unit := do
-  let cfg ← Config.fromArgs args
-  let fields ← readFieldsFromFile cfg.fileName
+  let fields ← readFieldsFromFile args
   let results := fields.map fun f =>
     let dists := f.bfsFrom
     let val1 := (f.starts.map fun (i, j) => dists[i]![j]!.getD 0).sum

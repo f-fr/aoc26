@@ -21,8 +21,7 @@ def scoreLine (line : String) : Nat := Id.run do
   return line.length
 
 def mainWithError (args : List String) : ErrIO Unit := do
-  let cfg <- Config.fromArgs args
-  let lines <- readAllLinesFromFile cfg.fileName
+  let lines <- readAllLinesFromFiles args
   let part1 := (lines.map scoreLine).sum
   IO.println s!"part 1: {part1}"
   let part2 := scoreLine (String.join lines.toList)

@@ -1,4 +1,6 @@
-import Aoc26.Basic
+import Aoc26
+import Std.Data.HashMap
+import Std.Data.HashSet
 
 structure Room where
   id : Nat
@@ -21,8 +23,8 @@ def getRoomName (line : String) : Except String Char :=
   | [_, c, _] => return c.front
   | _ => throw s!"invalid room name {line}"
 
-def readRoomsFromFile (fileName : Option String) : ErrIO (Array Room) := do
-  let lines ← readAllLinesFromFile fileName (skipEmpty := false)
+def readRoomsFromFile (args : List String) : ErrIO (Array Room) := do
+  let lines ← readAllLinesFromFiles args (skipEmpty := false)
   let mut ids : Std.HashMap Char Nat := {}
   let mut rooms := #[]
   -- first collect all rooms
@@ -167,8 +169,7 @@ def simplifyPattern (dists : Array Dists) (room : Room) : Room := Id.run do
 
 
 def mainWithError (args : List String) : ErrIO Unit := do
-  let cfg ← Config.fromArgs args
-  let mut rooms ← readRoomsFromFile cfg.fileName
+  let mut rooms ← readRoomsFromFile args
   let dists := rooms.map computeDists
   for room in rooms do
     let n := dists[room.id]!.numPathsOf

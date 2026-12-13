@@ -67,12 +67,11 @@ def Prog.backtrack (prog : Prog) (output : Int) : List (Int × Int) :=
     |>.toList
     |> compress
 
-def readProgFromFile (fileName : Option String) : ErrIO Prog := do
-  (← readAllLinesFromFile fileName).toList.mapM (liftM ∘ Instruction.ofString)
+def readProgFromFile (args : List String) : ErrIO Prog := do
+  (← readAllLinesFromFiles args).toList.mapM (liftM ∘ Instruction.ofString)
 
 def mainWithError (args : List String) : ErrIO Unit := do
-  let cfg ← Config.fromArgs args
-  let prog ← readProgFromFile cfg.fileName
+  let prog ← readProgFromFile args
   IO.println s!"part 1: {prog.run 2026}"
   let part2 := ((prog.backtrack 2026).map (fun (a, b) => b - a + 1)).sum
   IO.println s!"part 2: {part2}"

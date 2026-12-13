@@ -5,11 +5,11 @@ structure PassSeed where
   start : Nat
   length : Nat
 
-def readPassSeedFromFile (fileName : Option String) : ErrIO PassSeed := do
+def readPassSeedFromFile (args : List String) : ErrIO PassSeed := do
   let mut seed := none
   let mut start := none
   let mut length := none
-  for line in (← (readAllLinesFromFile fileName)).filter (!·.isEmpty) do
+  for line in (← (readAllLinesFromFiles args)).filter (!·.isEmpty) do
     match (line.splitOn ":").map String.trimAscii with
     | ["Seed", s] => seed := some s.toString
     | ["Password start", s] => start := some (← (parseNat s.toString))
@@ -128,8 +128,7 @@ def computePassword (seed : PassSeed) : String :=
     "seed too short"
 
 def mainWithError (args : List String) : ErrIO Unit := do
-  let cfg ← Config.fromArgs args
-  let seed ← readPassSeedFromFile cfg.fileName
+  let seed ← readPassSeedFromFile args
   let part1 := computePassword seed
   let part2 := computePassword { seed with start := seed.start + 100000000000000 }
   IO.println s!"part 1: {part1}"

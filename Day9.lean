@@ -243,14 +243,13 @@ partial def bruteForce (g : Graph) (i j : Nat) : Option Graph := Id.run do
     |>.findSome? fun e =>
        (g.setState e.edge .fixed).fixEdges.bind (bruteForce · i j)
 
-def readGraphFromFile (fileName : Option String) : ErrIO Graph := do
-  let grid ← (← readAllLinesFromFile fileName).mapM fun line => line.toList.toArray.mapM Tile.ofChar
+def readGraphFromFile (args : List String) : ErrIO Graph := do
+  let grid ← (← readAllLinesFromFiles args).mapM fun line => line.toList.toArray.mapM Tile.ofChar
   let g := Graph.ofGrid grid
   return g
 
 def mainWithError (args : List String) : ErrIO Unit := do
-  let cfg ← Config.fromArgs args
-  let gin ← readGraphFromFile cfg.fileName
+  let gin ← readGraphFromFile args
   let some g := gin.fixEdges | throw s!"infeasible"
   let part1 := (Grid.ofGraph g).score
   IO.println s!"part 1: {part1}"

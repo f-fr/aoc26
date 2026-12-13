@@ -1,24 +1,8 @@
-structure Config where
-  fileName : Option String := none
-
-abbrev ConfigIO (α : Type) := ReaderT Config IO α
-
 abbrev ErrIO (α :Type) := ExceptT String IO α
 
 def usage: IO String := do
   let exe := (← IO.appPath).fileName.getD "dayX"
   return s!"Usage: {exe} <inputfile>"
-
-def Config.fromArgs : List String -> Except String Config
-  | [] => pure {}
-  | a :: args => do
-    let cfg <- fromArgs args
-    match a with
-    | file =>
-        if cfg.fileName.isNone then
-          pure { cfg with fileName := file}
-        else
-          throw "At most a single file name may be specified"
 
 def readAllLines (stream : IO.FS.Stream) (skipEmpty := true) : IO (Array String) := do
   let lines <- stream.lines
@@ -36,10 +20,14 @@ def fileStream (filename : System.FilePath) : ErrIO IO.FS.Stream := do
      let handle <- IO.FS.Handle.mk filename IO.FS.Mode.read
      pure (IO.FS.Stream.ofHandle handle)
 
-def readAllLinesFromFile (fileName : Option String) (skipEmpty := true): ErrIO (Array String) :=
-  match fileName with
-  | some fileName => do readAllLines (<-fileStream fileName) skipEmpty
-  | none => throw "Missing file name"
+def readAllLinesFromFile (fileName : String) (skipEmpty := true): ErrIO (Array String) := do
+  readAllLines (<-fileStream fileName) skipEmpty
+
+-- Read all specified input files (which must not be empty)
+-- and return all lines concatenated as an array
+def readAllLinesFromFiles (args : List String) (skipEmpty := true) : ErrIO (Array String) := do
+  if args.isEmpty then throw "Error: missing input file name"
+  return (← args.mapM (readAllLinesFromFile · skipEmpty)).toArray.flatten
 
 def parseNat (s : String) : Except String Nat :=
   match s.toNat? with

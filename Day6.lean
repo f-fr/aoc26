@@ -34,8 +34,8 @@ def readGraph (lines : List String) : Except String (Array (List Nat) × Array N
   adj := adj.map List.eraseDups
   return (adj, names, ids)
 
-def readGraphFromFile (fileName: Option String) : ErrIO (Array (List Nat) × Array Nat × Std.HashMap Nat Nat) := do
-  let lines := (← readAllLinesFromFile fileName).toList
+def readGraphFromFile (args : List String) : ErrIO (Array (List Nat) × Array Nat × Std.HashMap Nat Nat) := do
+  let lines := (← readAllLinesFromFiles args).toList
   return ← readGraph lines
 
 def bfsDists (graph : Array (List Nat)) (s : Nat) : Array Nat := Id.run do
@@ -73,8 +73,7 @@ def findCandidates (pnts : List (Point × Nat)): List Point := Id.run do
   return result
 
 def mainWithError (args : List String) : ErrIO Unit := do
-  let cfg ← Config.fromArgs args
-  let (edges, names, ids) ← readGraphFromFile cfg.fileName
+  let (edges, names, ids) ← readGraphFromFile args
   -- part 1
   let dists := (List.range names.size).map (bfsLevels edges)
   let part1 := (dists.min?.map (names[dists.idxOf ·]!)).getD 0

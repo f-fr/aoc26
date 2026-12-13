@@ -2,8 +2,7 @@ import Aoc26.Basic
 import Std.Data.HashMap
 
 def mainWithError (args : List String) : ExceptT String IO Unit := do
-  let cfg <- Config.fromArgs args
-  let lines <- readAllLinesFromFile cfg.fileName
+  let lines <- readAllLinesFromFiles args
   let nums := lines.mapM parseInt
   let counts : Std.HashMap Int Nat := (<-nums).foldl (init := ∅) fun acc x =>
     Std.HashMap.insert acc x (acc.getD x 0 + 1)
