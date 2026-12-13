@@ -36,9 +36,9 @@ def popMin? [Ord α] : PriorityQueue α → Option (α × PriorityQueue α)
   | empty => none
   | node _ x a b => some (x, merge a b)
 
-def length : PriorityQueue α → Nat
+def size : PriorityQueue α → Nat
   | empty => 1
-  | node _ _ l r => 1 + l.length + r.length
+  | node _ _ l r => 1 + l.size + r.size
 
 -- theorems
 
@@ -71,15 +71,15 @@ by
   rintro ⟨_, _, hl, hr⟩ _ rfl
   exact merge_isLeftist hl hr
 
-theorem isLeftist_length (a : PriorityQueue α) :
-    a.isLeftist → a.length ≥ 2 ^ a.rank :=
+theorem isLeftist_size (a : PriorityQueue α) :
+    a.isLeftist → a.size ≥ 2 ^ a.rank :=
 by
   induction a with
-  | empty => simp[rank, length]
+  | empty => simp[rank, size]
   | node =>
     rintro ⟨_, hlr, _, _⟩
     have := Nat.pow_le_pow_of_le (by decide : 1 < 2) hlr
-    simp_all only [rank, forall_const, length]
+    simp_all only [rank, forall_const, size]
     omega
 
 -- heap condition
