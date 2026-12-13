@@ -1,4 +1,4 @@
-import Aoc26.Basic
+import Aoc26
 import Std.Data.HashMap
 
 abbrev Pnt := Nat × Nat
