@@ -19,105 +19,68 @@ def readPassSeedFromFile (args : List String) : ErrIO PassSeed := do
   | some seed', some start', some length' => return ⟨seed', start', length'⟩
   | _, _, _ => throw s!"invalid input"
 
--- length after `r` rounds, initial size `s`
-def lengthAfterRounds (s r : Nat) := s + r * (r + 1) / 2
+def findInvFast (s i : Nat) : Nat :=
+  if i < s then 0 else (-0.5 + (0.25 + 2.0 * (i - s).toFloat).sqrt).floor.toUInt64.toNat + 1
 
--- minimal number of rounds for containing position `i`, initial size `s`
-def minRoundsContaining (s i : Nat) :=
-  if i < s then
-    0
-  else
-    (-0.5 + (0.25 + 2.0 * (i - s).toFloat).sqrt).floor.toUInt64.toNat + 1
-
-def findInterval (s i : Nat) :=
-  let r := minRoundsContaining s i
-  let n := lengthAfterRounds s r
-  (r, n)
-
--- variant without sqrt so that we can reason about them
+-- variant without sqrt so that we can reason about it
 def findStep (r d : Nat) : Nat :=
   if h : 2 * d < r * (r + 1) then
     r
   else
-    have : d - r < d + 1 - r := by
-      rw[Nat.mul_add, Nat.mul_one] at h
-      have := Nat.le_mul_self r
-      omega
     findStep (r + 1) d
   termination_by d + 1 - r
-
--- requires i ≥ s
-def findInv (s i : Nat) : (Nat × Nat) :=
-  let r := findStep 1 (i - s)
-  let n := s + (r + 1) * r / 2
-  (r, n)
-
-theorem th1 : 2 * d < (findStep r d + 1) * (findStep r d) := by
-  fun_induction findStep r d with
-  | case1 r h  =>
+  decreasing_by
     rw[Nat.mul_add, Nat.mul_one] at h
-    rwa[Nat.add_mul, Nat.one_mul]
-  | case2 => trivial
+    have := Nat.le_mul_self r
+    omega
 
-theorem lemma2 : ∀ r, ∀ d, (h : (r - 1) * r ≤ 2 * d) → (findStep r d - 1) * (findStep r d) ≤ 2 * d := by
-  intro r d
-  fun_induction findStep r d with
-  | case1 r h => intro h₁; trivial
-  | case2 r h h₁ ih =>
-    simp at ih h
-    intro
-    exact ih h
+def findInv (s i : Nat) : Nat := findStep 1 (i - s)
 
-theorem th2 : (findStep 1 d - 1) * (findStep 1 d) ≤ 2 * d := by
-  exact lemma2 1 d (by simp)
+-- Exact and fast version. Uses fast version first and verifies the result. If the
+-- result is proved wrong, the slow and exact version is used.
+def findInterval (s i : Nat) : Nat :=
+  let r := findInvFast s i
+  if (r - 1) * r ≤ 2 * (i - s) ∧ 2 * (i - s) < (r + 1) * r then
+    r
+  else
+    findInv s i
 
-theorem th3 : s ≤ i → i < (findInv s i).2 := by
-  intro h
-  rw[findInv]
-  simp
-  have := th1 (d := i - s) (r := 1)
-  have h₂ : 2 ∣ (findStep 1 (i - s) + 1) * findStep 1 (i - s) := by
-    apply Nat.dvd_of_mod_eq_zero
-    rw[Nat.mul_mod, Nat.add_mod]
-    rcases Nat.mod_two_eq_zero_or_one (findStep 1 (i - s)) with h | h <;> simp[h]
+theorem findStep_bound : ∀ r d, (r - 1) * r ≤ 2 * d → (findStep r d - 1) * (findStep r d) ≤ 2 * d := by
+  intro r d _
+  fun_induction findStep r d <;> simp_all
+
+theorem th5_r (hs : s ≥ 5) (h : s ≤ i) (hr : (r - 1) * r ≤ 2 * (i - s)):
+        r - 1 + (s + (r + 1) * r / 2 - i - 1) < i :=
+by
+  have : 4 ≤ r → 4 * (r - 1) ≤ 2 * (i - s) := by
+    intro h₄
+    calc 4 * (r - 1)
+      _ ≤ r * (r - 1) := Nat.mul_le_mul_right _ h₄
+      _ ≤ 2 * (i - s) := by rwa[Nat.mul_comm]
+  rw[Nat.sub_mul] at hr
+  rw[Nat.add_mul]
   omega
 
-theorem th4 : s ≤ i → (findInv s i).2 - (findInv s i).1 ≤ i := by
-  intro h
-  simp[findInv]
-  have h₂ := th2 (d := i - s) 
-  rw[Nat.sub_mul, Nat.one_mul] at h₂
-  rw[Nat.add_mul, Nat.one_mul]
-  omega
-
-theorem th5 (hs : s ≥ 5) (h : s ≤ i) :
-        (findInv s i).fst - 1 + ((findInv s i).snd - i - 1) < i := by
-  let r := findStep 1 (i - s)
-  have h₂ := th2 (d := i - s)
-  have h₄ := th4 h
-  have h₅ : (findInv s i).fst = r := rfl
-  have h₆ : 2 * (r - 1) < i := by
-    by_cases h₇ : r < 4
-    · omega
-    · simp at h₇
-      have := calc 4 * (r - 1)
-                _ ≤ r * (r - 1) := Nat.mul_le_mul_right _ h₇
-                _ ≤ 2 * (i - s) := by rwa[Nat.mul_comm]
-      omega
-  omega
+theorem findInterval_bound (h₁ : s ≥ 5) (h₂ : s ≤ i) :
+    (findInterval s i) - 1 + (s + (findInterval s i + 1) * (findInterval s i) /2  - i - 1) < i :=
+by
+  suffices (findInterval s i - 1) * findInterval s i ≤ 2 * (i - s) from th5_r h₁ h₂ this
+  simp only [findInterval]
+  split
+  · rename_i h; exact h.1
+  · exact findStep_bound 1 (i - s) (by simp)
 
 -- return the position of `i` (0-based) of in the seed
 def positionOf (size : {x : Nat // x ≥ 5}) (i : Nat): Nat :=
-  if h : i < size then
+  if i < size then
     i
   else
-    let r := (findInv size i).1
-    let n := (findInv size i).2
+    let r := findInterval size i
+    let n := size + (r + 1) * r / 2
     let j := (r - 1) + (n - i - 1)
-    have : (findInv size i).fst - 1 + ((findInv size i).snd - i - 1) < i :=
-      th5 size.property (by omega)
     positionOf size j
 termination_by i
+decreasing_by exact findInterval_bound size.property (by simp_all)
 
 def computePassword (seed : PassSeed) : String :=
   if h : seed.seed.length ≥ 5 then
