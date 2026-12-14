@@ -82,6 +82,13 @@ theorem insert_isLeftist [Ord α] {a : PriorityQueue α}:
   a.isLeftist → (a.insert x).isLeftist :=
   merge_isLeftist (by simp [isLeftist, rank])
 
+theorem insertMany_isLeftist [Ord α] {a : PriorityQueue α}:
+  a.isLeftist → (a.insertMany x).isLeftist := by
+  fun_induction insertMany x a <;> simp_all [insert_isLeftist]
+
+theorem ofList_isLeftist [Ord α] {xs : List α}:
+  (PriorityQueue.ofList xs).isLeftist := insertMany_isLeftist (by simp[isLeftist])
+
 theorem popMin?_isLeftist [Ord α] [Std.OrientedOrd α] (a : PriorityQueue α):
   a.isLeftist → a.popMin? = some (x, b) → b.isLeftist :=
 by
@@ -156,6 +163,13 @@ by
 theorem insert_isHeap [Ord α] [Std.OrientedOrd α] (a : PriorityQueue α):
   a.isHeap → (a.insert x).isHeap :=
   merge_isHeap (by simp only [isHeap, heapParent, peek?, decide_true, and_self])
+
+theorem insertMany_isHeap [Ord α] [Std.OrientedOrd α] {a : PriorityQueue α}:
+  a.isHeap → (a.insertMany x).isHeap := by
+  fun_induction insertMany x a <;> simp_all [insert_isHeap]
+
+theorem ofList_isHeap [Ord α] [Std.OrientedOrd α] {xs : List α}:
+  (PriorityQueue.ofList xs).isHeap := insertMany_isHeap (by simp[isHeap])
 
 theorem popMin?_isHeap [Ord α] [Std.OrientedOrd α] (a : PriorityQueue α):
   a.isHeap → a.popMin? = some (x, b) → b.isHeap :=
