@@ -60,7 +60,7 @@ abbrev Point := Int × Int
 
 def dist (p q : Point) : Nat :=  (p.1 - q.1).natAbs + (p.2 - q.2).natAbs
 
-def findCandidates (pnts : List (Point × Nat)): List Point := Id.run do
+def findCandidates (maxLength : Option Nat := none) (pnts : List (Point × Nat)): List Point := Id.run do
   let minx := (pnts.map fun ((x, _), d) => x - d).max?.get!
   let maxx := (pnts.map fun ((x, _), d) => x + d).min?.get!
   let miny := (pnts.map fun ((_, y), d) => y - d).max?.get!
@@ -70,6 +70,7 @@ def findCandidates (pnts : List (Point × Nat)): List Point := Id.run do
     for y in miny...=maxy do
       if pnts.all fun (q, d) => dist (x, y) q = d then
         result := (x, y) :: result
+        if maxLength.any (· ≤ result.length) then return result
   return result
 
 def mainWithError (args : List String) : ErrIO Unit := do
@@ -82,13 +83,13 @@ def mainWithError (args : List String) : ErrIO Unit := do
   let us : List (Point × Nat) := [((47, 30), ids[1]!), ((29, 59), ids[2]!), ((56, 35), ids[3]!)]
   let uDists := us.map (bfsDists edges ·.2)
   let located := (List.range edges.size).filterMap fun v =>
-    match findCandidates (us.zipWith (ys := uDists) fun (p, _) d => (p, d[v]!)) with
+    match findCandidates (some 2) (us.zipWith (ys := uDists) fun (p, _) d => (p, d[v]!))  with
     | [p] => some (v, p)
     | _ => none
   let distsFromS := bfsDists edges ids[2026]!
   let pnts := located.map fun (v, p) => (p, distsFromS[v]!)
-  for (x, y) in findCandidates pnts do
-    IO.println s!"part 2: {x},{y}"
+  let (x, y) := (findCandidates (some 1) pnts).head!
+  IO.println s!"part 2: {x},{y}"
 
 def main (args : List String) : IO UInt32 := do
   match (←mainWithError args) with
