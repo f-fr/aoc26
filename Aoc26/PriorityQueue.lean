@@ -178,4 +178,93 @@ by
   rintro ⟨_, _, hl, hr⟩ _ rfl
   exact merge_isHeap hl hr
 
+-- other theorems
+section ofList_perm
+open List
+
+theorem toList_of_empty [Ord α] :
+    (empty : PriorityQueue α).toList = [] :=
+by
+  simp_all[toList, toList.collect]
+
+theorem toList_collect_perm [Ord α] {acc : List α}:
+    toList.collect acc q ~ acc ++ q.toList :=
+by
+  induction q generalizing acc with
+  | empty => simp[toList.collect, toList]
+  | node _ x l r ihl ihr =>
+    rw[toList.collect]
+    calc
+      _ ~ _           := ihl
+      _ ~ _           := ihr.append_right _
+      _ ~ _ ++ _ :: _ := by rw[append_assoc]; exact perm_middle.symm
+      _ = acc ++ (([x] ++ r.toList) ++ l.toList) := rfl
+      _ ~ _           := (ihr.symm.append_right _).append_left _
+      _ ~ _           := ihl.symm.append_left _
+
+theorem node_toList_perm [Ord α] {a b : PriorityQueue α}:
+    (node r x a b).toList ~ x :: (a.toList ++ b.toList) :=
+  calc
+    _ ~ (toList.collect [x] b) ++ a.toList := toList_collect_perm
+    _ ~ [x] ++ b.toList ++ a.toList := toList_collect_perm.append_right _
+    _ ~ x :: (a.toList ++ b.toList) := by simp[perm_append_comm]
+
+theorem makeNode_toList_perm [Ord α] {a b : PriorityQueue α} :
+    (makeNode x a b).toList ~ x :: (a.toList ++ b.toList) :=
+by
+  unfold makeNode
+  split
+  · exact node_toList_perm
+  · exact node_toList_perm.trans (perm_append_comm.cons x)
+
+theorem merge_toList_perm [Ord α] {a b : PriorityQueue α} :
+    (merge a b).toList ~ a.toList ++ b.toList :=
+by
+  fun_induction merge
+  case case1 => simp[toList_of_empty]
+  case case2 => simp[toList_of_empty]
+  case case3 ih => calc
+      _ ~ _ := makeNode_toList_perm
+      _ ~ _ := (ih.append_left _).cons _
+      _ ~ _ ++ _ := by simp
+      _ ~ _ := node_toList_perm.symm.append_right _
+  case case4 ih => calc
+      _ ~ _ := makeNode_toList_perm
+      _ ~ _ := (ih.append_left _).cons _
+      _ ~ _ ++ _ := by
+        apply Perm.trans ?_ perm_append_comm
+        simp [Perm.append_left, perm_append_comm]
+      _ ~ _ := node_toList_perm.symm.append_left _
+
+theorem insert_toList_perm [Ord α]
+  {x : α} {q : PriorityQueue α} :
+    (insert x q).toList ~ x :: q.toList := merge_toList_perm
+
+theorem insertMany_toList_perm [Ord α]
+  {xs : List α} {q : PriorityQueue α}:
+    (insertMany xs q).toList ~ xs ++ q.toList :=
+by
+  fun_induction insertMany with
+  | case1 => rfl
+  | case2 q x xs ih =>
+    calc
+      _ ~ _ := ih
+      _ ~ xs ++ x :: q.toList := insert_toList_perm.append_left xs
+      _ ~ _ := perm_middle
+
+theorem toList_of_ofList_perm [Ord α] {xs : List α}:
+    (ofList xs).toList ~ xs :=
+  insertMany_toList_perm.trans (by simp[toList_of_empty])
+
+theorem popMin?_toList_perm [Ord α]
+  {x : α} {q : PriorityQueue α} :
+    some (x, q') = q.popMin? → x :: q'.toList ~ q.toList :=
+by
+  cases q <;> simp[popMin?]
+  rintro rfl rfl
+  calc _ ~ _ := merge_toList_perm.cons _
+       _ ~ _ := node_toList_perm.symm
+
+end ofList_perm
+
 end PriorityQueue
