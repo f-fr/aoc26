@@ -267,4 +267,62 @@ by
 
 end ofList_perm
 
+-- running time
+
+-- merge with counting of merge steps
+def mergeWithCount [Ord α]: PriorityQueue α → PriorityQueue α → PriorityQueue α × Nat
+  | h, empty => (h, 0)
+  | empty, h => (h, 0)
+  | h1@(node _ x a1 b1), h2@(node _ y a2 b2) =>
+    if compare x y != .gt then
+      let r := mergeWithCount b1 h2
+      (makeNode x a1 r.1, r.2 + 1)
+    else
+      let r := mergeWithCount h1 b2
+      (makeNode y a2 r.1, r.2 + 1)
+termination_by h1 h2 => sizeOf h1 + sizeOf h2
+
+theorem mergeWithCount_rank [Ord α] {a b : PriorityQueue α}:
+   a.isLeftist → b.isLeftist → (mergeWithCount a b).2 ≤ a.rank + b.rank :=
+by
+  intro ha hb
+  fun_induction mergeWithCount with
+  | case1 | case2 => simp
+  | case3 =>
+    rename_i r ih
+    have := ih ha.2.2.2 hb
+    have := ha.1
+    simp [r, rank] at *
+    omega
+  | case4 =>
+    rename_i r ih
+    have := ih ha hb.2.2.2
+    have := hb.1
+    simp [r, rank] at *
+    omega
+
+theorem isLeftist_size_log2 {a : PriorityQueue α} :
+    a.isLeftist → a.rank ≤ (a.size + 1).log2 :=
+by
+  rw[Nat.le_log2]
+  · exact isLeftist_size a
+  · simp
+
+theorem mergeWithCount_le_log2_size [Ord α] {a b : PriorityQueue α} :
+  a.isLeftist → b.isLeftist →
+  (mergeWithCount a b).2 ≤ (a.size + 1).log2 + (b.size + 1).log2 :=
+by
+  intro ha hb
+  have := mergeWithCount_rank ha hb
+  have := isLeftist_size_log2 ha
+  have := isLeftist_size_log2 hb
+  omega
+
+theorem mergeWithCount_eq_merge [Ord α] {a b : PriorityQueue α} :
+  (mergeWithCount a b).1 = merge a b :=
+by
+  fun_induction mergeWithCount with
+  | case1 | case2 => simp[merge]
+  | case3 | case4 => rename_i r _; simp_all [merge, r]
+
 end PriorityQueue
