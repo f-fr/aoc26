@@ -267,6 +267,39 @@ by
 
 end ofList_perm
 
+theorem isLE_heap_trans [Ord α] [Std.TransOrd α] {q : PriorityQueue α}:
+  compare x y ≠ .gt → isLE_heap y q → isLE_heap x q :=
+by
+  intro hx hq
+  cases q <;> simp_all[isLE_heap, peek?]
+  rw[← Ordering.isLE_iff_ne_gt] at *
+  exact Std.TransOrd.isLE_trans hx hq
+
+theorem isLE_heap_le [Ord α] [Std.TransOrd α] {q : PriorityQueue α} :
+  q.isHeap → isLE_heap x q → ∀ y ∈ q.toList, compare x y ≠ .gt := by
+  intro hq hxq
+  induction q with
+  | empty => simp [toList_of_empty]
+  | node _ z l r ihl ihr =>
+    intro y hy
+    have hxz : compare x z ≠ .gt := by simpa [isLE_heap, peek?] using hxq
+    rw [node_toList_perm.mem_iff] at hy
+    rw [List.mem_cons, List.mem_append] at hy
+    rcases hy with rfl | hy | hy
+    · exact hxz
+    · exact ihl hq.2.2.1 (isLE_heap_trans hxz hq.1) y hy
+    · exact ihr hq.2.2.2 (isLE_heap_trans hxz hq.2.1) y hy
+
+theorem peek?_min [Ord α] [Std.TransOrd α] {q : PriorityQueue α}
+  (hq : q.isHeap) (h : some x = q.peek?):
+    ∀ y ∈ q.toList, compare x y ≠ .gt :=
+  isLE_heap_le hq (by simp [isLE_heap, ← h])
+
+theorem popMin?_min [Ord α] [Std.TransOrd α] {q : PriorityQueue α}
+  (hq : q.isHeap) (h : some (x, q') = q.popMin?):
+    ∀ y ∈ q.toList, compare x y ≠ .gt :=
+  peek?_min hq (by cases q <;> simp_all [popMin?, peek?])
+
 -- running time
 
 -- merge with counting of merge steps
