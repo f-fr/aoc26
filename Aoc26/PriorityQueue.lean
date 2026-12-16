@@ -109,7 +109,7 @@ by
 
 -- heap condition
 
-def heapParent [Ord α] (x : α) (a : PriorityQueue α) :=
+def isLE_heap [Ord α] (x : α) (a : PriorityQueue α) :=
   if let some y := a.peek? then
     compare x y != Ordering.gt
   else
@@ -118,11 +118,11 @@ def heapParent [Ord α] (x : α) (a : PriorityQueue α) :=
 def isHeap [Ord α]: PriorityQueue α → Prop
 | empty => True
 | node _ val l r =>
-  heapParent val l ∧ heapParent val r ∧
+  isLE_heap val l ∧ isLE_heap val r ∧
   l.isHeap ∧ r.isHeap
 
 theorem makeNode_isHeap [Ord α] (a b : PriorityQueue α):
-  a.isHeap → b.isHeap → heapParent x a → heapParent x b → (makeNode x a b).isHeap :=
+  a.isHeap → b.isHeap → isLE_heap x a → isLE_heap x b → (makeNode x a b).isHeap :=
 by
   intros
   simp[makeNode]
@@ -132,8 +132,8 @@ theorem makeNode_peek : (makeNode x a b).peek? = some x := by
   unfold makeNode
   split <;> rfl
 
-theorem merge_heapParent [Ord α] {a b : PriorityQueue α} :
-  heapParent x a → heapParent x b → heapParent x (merge a b) :=
+theorem merge_isLE_heap [Ord α] {a b : PriorityQueue α} :
+  isLE_heap x a → isLE_heap x b → isLE_heap x (merge a b) :=
 by
   intro ha hb
   unfold merge
@@ -141,7 +141,7 @@ by
   · exact ha
   · exact hb
   · split <;>
-    simp_all[heapParent, makeNode_peek] <;> simp_all[peek?]
+    simp_all[isLE_heap, makeNode_peek] <;> simp_all[peek?]
 
 theorem merge_isHeap [Ord α] [Std.OrientedOrd α] {a b : PriorityQueue α}:
   a.isHeap → b.isHeap → (merge a b).isHeap :=
@@ -152,17 +152,17 @@ by
   | case3 _ x₁ a₁ b₁ _ x₂ a₂ b₂ hcmp ih =>
     rintro ⟨ha₁, hb₁, hl₁, hr₁⟩ h₂
     apply makeNode_isHeap _ _ hl₁ (ih hr₁ h₂) ha₁
-    refine merge_heapParent hb₁ ?_
-    simp[heapParent, peek?, hcmp]
+    refine merge_isLE_heap hb₁ ?_
+    simp[isLE_heap, peek?, hcmp]
   | case4 _ x₁ a₁ b₁ _ x₂ a₂ b₂ hcmp ih =>
     rintro h₁ ⟨ha₂, hb₂, hl₂, hr₂⟩
     apply makeNode_isHeap _ _ hl₂ (ih h₁ hr₂) ha₂
-    refine merge_heapParent ?_ hb₂
-    simp_all[heapParent, peek?, Std.OrientedCmp.eq_swap (a := x₂)]
+    refine merge_isLE_heap ?_ hb₂
+    simp_all[isLE_heap, peek?, Std.OrientedCmp.eq_swap (a := x₂)]
 
 theorem insert_isHeap [Ord α] [Std.OrientedOrd α] (a : PriorityQueue α):
   a.isHeap → (a.insert x).isHeap :=
-  merge_isHeap (by simp only [isHeap, heapParent, peek?, decide_true, and_self])
+  merge_isHeap (by simp only [isHeap, isLE_heap, peek?, decide_true, and_self])
 
 theorem insertMany_isHeap [Ord α] [Std.OrientedOrd α] {a : PriorityQueue α}:
   a.isHeap → (a.insertMany x).isHeap := by
